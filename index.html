@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<!-- Pegá esto al inicio de tu archivo -->
-<div id="timer-container"></div>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La Fichada</title>
@@ -61,6 +59,13 @@ body{background:var(--bg);color:var(--paper);font-family:'Inter',sans-serif;min-
 .stat-money{font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:600;display:block;}
 .stat-hours{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--dim);display:block;margin-top:2px;}
 
+/* navegador de meses */
+.month-nav{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+.month-nav button{background:var(--steel);border:1px solid var(--line);color:var(--paper);border-radius:10px;height:38px;min-width:44px;cursor:pointer;font-size:14px;}
+.month-nav button:disabled{opacity:.3;cursor:not-allowed;}
+#mn-label{flex:1;font-family:'Oswald',sans-serif;font-size:15px;letter-spacing:.05em;text-transform:capitalize;}
+#mn-label.past{color:var(--hivis);border-color:var(--hivis-d);}
+
 /* tabs */
 .tabs{display:flex;gap:5px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px;}
 .tab{flex:1;min-width:70px;padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--dim);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
@@ -89,15 +94,18 @@ body{background:var(--bg);color:var(--paper);font-family:'Inter',sans-serif;min-
 .led-main{display:flex;flex-direction:column;gap:2px;flex:1;}
 .led-date{font-size:11px;color:var(--dim);font-family:'IBM Plex Mono',monospace;}
 .led-desc{font-size:13px;}
+.led-tag{font-size:10px;color:var(--hivis);font-family:'IBM Plex Mono',monospace;}
 .led-amt{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;white-space:nowrap;}
 .pos{color:var(--moss);}.neg{color:var(--rust);}
 .del-btn{background:none;border:none;color:var(--dim);font-size:15px;cursor:pointer;padding:4px 6px;}
 .del-btn:hover{color:var(--rust);}
+.edit-btn{background:none;border:none;color:var(--dim);font-size:19px;cursor:pointer;padding:4px 6px;line-height:1;}
+.edit-btn:hover{color:var(--hivis);}
 .empty{color:var(--dim);font-size:13px;padding:14px 2px;text-align:center;}
 
 /* ── DATOS TAB ─────────────────────────────────── */
 .datos-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
-.datos-header select{background:var(--steel);color:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-family:'IBM Plex Mono',monospace;font-size:12px;cursor:pointer;}
+.datos-header select{background:var(--steel);color:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-family:'IBM Plex Mono',monospace;font-size:12px;cursor:pointer;text-transform:capitalize;}
 .dl-row{display:flex;gap:8px;}
 .dl-btn{padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;}
 .dl-pdf{background:var(--rust);color:#fff;}
@@ -105,9 +113,10 @@ body{background:var(--bg);color:var(--paper);font-family:'Inter',sans-serif;min-
 
 .data-section{margin-bottom:20px;}
 .data-section h3{font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.08em;color:var(--hivis);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line);}
+.data-section h3 small{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:0;margin-left:6px;}
 .data-table{width:100%;border-collapse:collapse;font-size:12px;}
 .data-table th{text-align:left;padding:7px 8px;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:.06em;color:var(--dim);background:var(--steel);border-bottom:1px solid var(--line);}
-.data-table td{padding:7px 8px;border-bottom:1px solid var(--line);font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--paper);}
+.data-table td{padding:7px 8px;border-bottom:1px solid var(--line);font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--paper);white-space:nowrap;}
 .data-table tr:last-child td{border-bottom:none;}
 .data-table tr:nth-child(even) td{background:rgba(255,255,255,0.02);}
 .data-table .total-row td{font-weight:700;color:var(--hivis);background:var(--steel2);}
@@ -119,19 +128,22 @@ body{background:var(--bg);color:var(--paper);font-family:'Inter',sans-serif;min-
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(10,12,10,.75);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;}
 .modal[hidden]{display:none;}
-.mcard{background:var(--steel);border:1px solid var(--line);border-radius:var(--r);padding:20px;width:100%;max-width:360px;}
+.mcard{background:var(--steel);border:1px solid var(--line);border-radius:var(--r);padding:20px;width:100%;max-width:360px;max-height:92vh;overflow-y:auto;}
 .mcard h2{font-family:'Oswald',sans-serif;font-size:15px;letter-spacing:.04em;margin-bottom:14px;}
 .mcard label{font-size:11px;color:var(--dim);display:block;margin:10px 0 4px;}
 .mcard input{width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--paper);font-family:'IBM Plex Mono',monospace;font-size:14px;}
+.mcard .hint{font-size:11px;color:var(--dim);margin-top:6px;line-height:1.4;}
 .mrow{display:flex;gap:8px;margin-top:16px;}
 .mrow button{flex:1;padding:10px;border-radius:8px;border:none;font-weight:700;cursor:pointer;font-size:13px;}
 .mbtn-cancel{background:transparent;border:1px solid var(--line)!important;color:var(--dim);}
 .mbtn-ok{background:var(--hivis);color:#1a1a14;}
+.mbtn-del{background:transparent;border:1px solid var(--rust)!important;color:var(--rust);}
+.mbtn-del.confirm{background:var(--rust);color:#fff;}
 hr.sep{border:none;border-top:1px solid var(--line);margin:16px 0;}
 .sec-lbl{font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:.1em;color:var(--dim);margin-bottom:8px;display:block;}
 
 /* toast */
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--steel2);border:1px solid var(--hivis-d);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:13px;display:flex;gap:10px;align-items:center;z-index:60;white-space:nowrap;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--steel2);border:1px solid var(--hivis-d);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:13px;display:flex;gap:10px;align-items:center;z-index:60;max-width:92vw;}
 .toast[hidden]{display:none;}
 .toast button{background:none;border:none;color:var(--hivis);font-weight:700;cursor:pointer;}
 button:focus-visible,input:focus-visible{outline:2px solid var(--hivis);outline-offset:2px;}
@@ -167,7 +179,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--hivis);outline-
       <span class="stat-hours" id="s-sem-h">0h 0m</span>
     </div>
     <div class="stat-card">
-      <span class="stat-label">MES</span>
+      <span class="stat-label" id="s-mes-label">MES</span>
       <span class="stat-money" id="s-mes-m">$0</span>
       <span class="stat-hours" id="s-mes-h">0h 0m</span>
     </div>
@@ -177,6 +189,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--hivis);outline-
   <div id="backup-bar">
     <span id="bk-status" class="bk-status">Sin backup todavia</span>
     <button id="bk-now">&#11015; Guardar ahora</button>
+  </div>
+
+  <!-- NAVEGADOR DE MESES -->
+  <div class="month-nav">
+    <button id="mn-prev" aria-label="Mes anterior">&#9664;</button>
+    <button id="mn-label" aria-label="Volver al mes actual">Mes</button>
+    <button id="mn-next" aria-label="Mes siguiente">&#9654;</button>
   </div>
 
   <nav class="tabs">
@@ -210,7 +229,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--hivis);outline-
       <button class="ibtn" id="btn-adv" style="flex-basis:100%">Registrar adelanto</button>
     </div>
     <div class="net-bar">
-      <span>Neto a cobrar este mes</span>
+      <span id="neto-label">Neto a cobrar</span>
       <span class="amt" id="neto-mes">$0</span>
     </div>
     <ul class="ledger" id="list-adv"></ul>
@@ -230,7 +249,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--hivis);outline-
       <button class="ibtn" id="btn-hol" style="flex-basis:100%">Marcar feriado</button>
     </div>
     <div class="net-bar">
-      <span>Feriados este mes</span>
+      <span>Feriados del mes</span>
       <span class="amt" id="hol-count">0</span>
     </div>
     <ul class="ledger" id="list-hol"></ul>
@@ -248,15 +267,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--hivis);outline-
       </div>
     </div>
 
-    <!-- resumen -->
     <div class="resumen-grid" id="datos-resumen"></div>
 
-    <!-- tablas -->
     <div class="data-section">
-      <h3>TURNOS</h3>
+      <h3>TURNOS<small>(F) = feriado</small></h3>
       <div style="overflow-x:auto"><table class="data-table" id="tabla-turnos">
         <thead><tr>
-          <th>Fecha</th><th>Entrada</th><th>Salida</th><th>Horas</th><th>Ganancia</th>
+          <th>Fecha</th><th>Entrada</th><th>Salida</th><th>Horas</th><th>Ganancia</th><th>Propina</th>
         </tr></thead>
         <tbody id="tbody-turnos"></tbody>
       </table></div>
@@ -287,6 +304,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--hivis);outline-
     <h2>CONFIGURACION</h2>
     <label for="cfg-tarifa">Tarifa por hora ($)</label>
     <input id="cfg-tarifa" type="number" inputmode="decimal" min="0" placeholder="0">
+    <label for="cfg-mult">Multiplicador de feriado (x)</label>
+    <input id="cfg-mult" type="number" inputmode="decimal" min="1" step="0.1" placeholder="2">
+    <p class="hint">2 = las horas trabajadas en feriado se pagan doble.</p>
     <div class="mrow">
       <button class="mbtn-cancel" id="cfg-cancel">Cancelar</button>
       <button class="mbtn-ok"     id="cfg-save">Guardar</button>
@@ -318,9 +338,51 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--hivis);outline-
     <input id="mm-ini" type="time">
     <label for="mm-fin">Hora salida</label>
     <input id="mm-fin" type="time">
+    <label for="mm-tip">Propinas ($, opcional)</label>
+    <input id="mm-tip" type="number" inputmode="decimal" min="0" placeholder="0">
     <div class="mrow">
       <button class="mbtn-cancel" id="mm-cancel">Cancelar</button>
       <button class="mbtn-ok"     id="mm-save">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR TURNO -->
+<div class="modal" id="modal-edit" hidden>
+  <div class="mcard">
+    <h2>EDITAR TURNO</h2>
+    <label for="me-f">Fecha de entrada</label>
+    <input id="me-f" type="date">
+    <label for="me-ini">Hora entrada</label>
+    <input id="me-ini" type="time">
+    <label for="me-fin">Hora salida</label>
+    <input id="me-fin" type="time">
+    <p class="hint" id="me-open-hint" hidden>Este turno sigue abierto. Dejá la salida vacía para que siga corriendo.</p>
+    <label for="me-tarifa">Tarifa por hora ($)</label>
+    <input id="me-tarifa" type="number" inputmode="decimal" min="0" placeholder="0">
+    <label for="me-tip">Propinas ($)</label>
+    <input id="me-tip" type="number" inputmode="decimal" min="0" placeholder="0">
+    <div class="mrow">
+      <button class="mbtn-cancel" id="me-cancel">Cancelar</button>
+      <button class="mbtn-ok"     id="me-save">Guardar</button>
+    </div>
+    <hr class="sep">
+    <div class="mrow" style="margin-top:0">
+      <button class="mbtn-del" id="me-del">Eliminar turno</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PROPINAS (al cerrar turno) -->
+<div class="modal" id="modal-tip" hidden>
+  <div class="mcard">
+    <h2>PROPINAS DEL TURNO</h2>
+    <p class="hint" id="tip-info" style="margin:0 0 4px;"></p>
+    <label for="tip-m">Propinas ($)</label>
+    <input id="tip-m" type="number" inputmode="decimal" min="0" placeholder="0">
+    <div class="mrow">
+      <button class="mbtn-cancel" id="tip-skip">Sin propinas</button>
+      <button class="mbtn-ok"     id="tip-save">Guardar</button>
     </div>
   </div>
 </div>
@@ -335,12 +397,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--hivis);outline-
 'use strict';
 
 var KEY = 'fichada-v3';
-var state = { tarifa: 0, turnos: [], adelantos: [], feriados: [] };
+var state = { tarifa: 0, multFeriado: 2, turnos: [], adelantos: [], feriados: [] };
 var undoState = null;
 var toastT = null;
 var tickT  = null;
+var viewMonth = '';   // 'YYYY-MM' del mes que se está mirando
+var editId = null;    // turno en edición
+var tipId  = null;    // turno al que se le cargan propinas
+var delArmed = false, delT = null;
 
-/* ── storage persistente ───────────────────────── */
 /* ── auto-backup ─────────────────────────────────── */
 var BK_KEY = 'fichada-last-backup';
 
@@ -388,7 +453,6 @@ document.addEventListener('visibilitychange', function() {
   }
 });
 
-// refresca el texto "hace X minutos" cada 60 segundos
 setInterval(updateBackupBar, 60000);
 
 function requestPersist() {
@@ -402,17 +466,31 @@ function requestPersist() {
   }
 }
 
+/* ── storage ───────────────────────────────────── */
+// Completa datos viejos: propina y tarifa de cada turno.
+// La tarifa de un turno viejo se deduce de lo que ya se había calculado.
+function normalize() {
+  state.turnos.forEach(function(t) {
+    t.propina = Math.max(0, Number(t.propina) || 0);
+    if (t.fin && (t.tarifa === undefined || t.tarifa === null)) {
+      t.tarifa = t.durMin > 0 ? Math.round((t.ganancia / (t.durMin/60)) * 100) / 100 : state.tarifa;
+    }
+  });
+}
+
 function load() {
   try {
     var r = localStorage.getItem(KEY);
     if (r) {
       var p = JSON.parse(r);
-      state.tarifa    = p.tarifa    || 0;
-      state.turnos    = Array.isArray(p.turnos)    ? p.turnos    : [];
-      state.adelantos = Array.isArray(p.adelantos) ? p.adelantos : [];
-      state.feriados  = Array.isArray(p.feriados)  ? p.feriados  : [];
+      state.tarifa      = p.tarifa    || 0;
+      state.multFeriado = p.multFeriado >= 1 ? p.multFeriado : 2;
+      state.turnos      = Array.isArray(p.turnos)    ? p.turnos    : [];
+      state.adelantos   = Array.isArray(p.adelantos) ? p.adelantos : [];
+      state.feriados    = Array.isArray(p.feriados)  ? p.feriados  : [];
     }
   } catch(e) {}
+  normalize();
 }
 
 function save() {
@@ -429,11 +507,10 @@ function weekStart(d) {
 }
 function sameDay(iso)   { return dkey(iso)===today(); }
 function sameWeek(iso)  { return weekStart(iso).getTime()===weekStart(new Date()).getTime(); }
-function sameMonth(iso,ref) {
-  var a=new Date(iso), b=ref?new Date(ref):new Date();
-  return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth();
-}
 function monthKey(iso) { var d=new Date(iso); return d.getFullYear()+'-'+pad(d.getMonth()+1); }
+function monthDate(k)  { var p=k.split('-'); return new Date(+p[0], +p[1]-1, 1); }   // sin problemas de zona horaria
+function monthLabel(k) { return monthDate(k).toLocaleDateString('es-AR',{month:'long',year:'numeric'}); }
+function inView(iso)   { return monthKey(iso)===viewMonth; }
 function fmtMoney(n)  { return '$'+Math.round(n||0).toLocaleString('es-AR'); }
 function fmtHM(m)     { return Math.floor(m/60)+'h '+Math.round(m%60)+'m'; }
 function fmtHours(m)  { return parseFloat((m/60).toFixed(2))+'h'; }
@@ -443,7 +520,48 @@ function fmtClock(ms) {
 }
 function fmtShort(iso) { return new Date(iso).toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'2-digit'}); }
 function fmtTime(iso)  { return new Date(iso).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}); }
+function timeVal(iso)  { var d=new Date(iso); return pad(d.getHours())+':'+pad(d.getMinutes()); }
 function genId()       { return 'id'+Date.now()+'_'+Math.floor(Math.random()*9999); }
+function mult()        { return state.multFeriado >= 1 ? state.multFeriado : 2; }
+function fmtMult()     { return parseFloat(mult().toFixed(2)); }
+
+function findTurno(id) {
+  for (var i=0;i<state.turnos.length;i++) { if (state.turnos[i].id===id) return state.turnos[i]; }
+  return null;
+}
+
+/* ── feriados: cálculo de ganancia ─────────────── */
+// minutos del turno que caen dentro del día k ('YYYY-MM-DD')
+function dayOverlapMin(t, k) {
+  var p = k.split('-');
+  var ds = new Date(+p[0], +p[1]-1, +p[2], 0,0,0,0).getTime();
+  var de = new Date(+p[0], +p[1]-1, +p[2]+1, 0,0,0,0).getTime();
+  var s = new Date(t.inicio).getTime(), e = new Date(t.fin).getTime();
+  var o = Math.min(e,de) - Math.max(s,ds);
+  return o > 0 ? o/60000 : 0;
+}
+
+// minutos del turno que caen en algún feriado
+function holidayMinutes(t) {
+  var seen = {}, tot = 0;
+  state.feriados.forEach(function(f) {
+    var k = dkey(f.fecha);
+    if (seen[k]) return;
+    seen[k] = true;
+    tot += dayOverlapMin(t, k);
+  });
+  return Math.min(tot, t.durMin);
+}
+
+// recalcula duración, minutos en feriado y ganancia de todos los turnos cerrados
+function recalcTurnos() {
+  state.turnos.forEach(function(t) {
+    if (!t.fin) return;
+    t.durMin = (new Date(t.fin) - new Date(t.inicio)) / 60000;
+    t.holMin = holidayMinutes(t);
+    t.ganancia = (t.tarifa||0) * ((t.durMin - t.holMin) + t.holMin * mult()) / 60;
+  });
+}
 
 /* ── turno activo ──────────────────────────────── */
 function turnoAbierto() {
@@ -489,32 +607,80 @@ document.addEventListener('visibilitychange', function() {
 
 btnE.addEventListener('click', function() {
   if (turnoAbierto()) return;
-  state.turnos.push({ id:genId(), inicio:new Date().toISOString(), fin:null, durMin:0, ganancia:0 });
+  state.turnos.push({ id:genId(), inicio:new Date().toISOString(), fin:null, durMin:0, ganancia:0, propina:0 });
   save(); refreshButtons(); renderAll();
 });
 
 btnS.addEventListener('click', function() {
   var ta = turnoAbierto(); if (!ta) return;
   ta.fin = new Date().toISOString();
-  ta.durMin   = (new Date(ta.fin)-new Date(ta.inicio))/60000;
-  ta.ganancia = (ta.durMin/60)*state.tarifa;
+  ta.durMin = (new Date(ta.fin)-new Date(ta.inicio))/60000;
+  ta.tarifa = ta.tarifa > 0 ? ta.tarifa : state.tarifa;
   save(); refreshButtons(); renderAll();
-  if (getAutoBackup()) { setTimeout(function(){ doAutoBackup(true); }, 800); }
-  showToast('Turno cerrado \u00b7 '+fmtHM(ta.durMin)+' \u00b7 '+fmtMoney(ta.ganancia), true);
+  openTip(ta);   // pide las propinas; el aviso y el auto-backup salen al cerrarlo
 });
+
+/* ── propinas al cerrar turno ──────────────────── */
+var mTip = document.getElementById('modal-tip');
+
+function openTip(t) {
+  tipId = t.id;
+  document.getElementById('tip-info').textContent = 'Turno de ' + fmtHM(t.durMin) + ' \u00b7 ' + fmtMoney(t.ganancia);
+  document.getElementById('tip-m').value = '';
+  mTip.hidden = false;
+  setTimeout(function(){ document.getElementById('tip-m').focus(); }, 60);
+}
+
+function closeTip() {
+  var t = findTurno(tipId);
+  mTip.hidden = true; tipId = null;
+  if (t) {
+    showToast('Turno cerrado \u00b7 ' + fmtHM(t.durMin) + ' \u00b7 ' + fmtMoney(t.ganancia + (t.propina||0)), true);
+    if (getAutoBackup()) { setTimeout(function(){ doAutoBackup(true); }, 800); }
+  }
+}
+
+document.getElementById('tip-save').addEventListener('click', function() {
+  var t = findTurno(tipId);
+  if (t) {
+    t.propina = Math.max(0, Number(document.getElementById('tip-m').value) || 0);
+    save(); renderAll();
+  }
+  closeTip();
+});
+document.getElementById('tip-skip').addEventListener('click', closeTip);
 
 /* ── stats ─────────────────────────────────────── */
 function calcRange(filterFn) {
   var mins=0, money=0;
   for (var i=0;i<state.turnos.length;i++) {
     var t=state.turnos[i]; if (!t.fin) continue;
-    if (filterFn(t.inicio)) { mins+=t.durMin; money+=t.ganancia; }
+    if (filterFn(t.inicio)) { mins+=t.durMin; money+=t.ganancia+(t.propina||0); }
   }
   return {mins:mins,money:money};
 }
 
+function renderMonthNav() {
+  var cur = monthKey(new Date());
+  var lbl = document.getElementById('mn-label');
+  lbl.textContent = monthLabel(viewMonth);
+  lbl.className = viewMonth===cur ? '' : 'past';
+  document.getElementById('mn-next').disabled = viewMonth >= cur;
+}
+
+function shiftMonth(delta) {
+  var p = viewMonth.split('-');
+  var d = new Date(+p[0], +p[1]-1+delta, 1);
+  viewMonth = d.getFullYear()+'-'+pad(d.getMonth()+1);
+  renderAll();
+}
+
+document.getElementById('mn-prev').addEventListener('click', function(){ shiftMonth(-1); });
+document.getElementById('mn-next').addEventListener('click', function(){ shiftMonth(1); });
+document.getElementById('mn-label').addEventListener('click', function(){ viewMonth = monthKey(new Date()); renderAll(); });
+
 function renderStats() {
-  var hoy=calcRange(sameDay), sem=calcRange(sameWeek), mes=calcRange(function(iso){return sameMonth(iso);});
+  var hoy=calcRange(sameDay), sem=calcRange(sameWeek), mes=calcRange(inView);
   document.getElementById('s-hoy-m').textContent=fmtMoney(hoy.money);
   document.getElementById('s-hoy-h').textContent=fmtHM(hoy.mins);
   document.getElementById('s-sem-m').textContent=fmtMoney(sem.money);
@@ -522,13 +688,17 @@ function renderStats() {
   document.getElementById('s-mes-m').textContent=fmtMoney(mes.money);
   document.getElementById('s-mes-h').textContent=fmtHM(mes.mins);
 
+  var isCur = viewMonth===monthKey(new Date());
+  document.getElementById('s-mes-label').textContent = isCur ? 'MES' : monthDate(viewMonth).toLocaleDateString('es-AR',{month:'short'}).replace('.','').toUpperCase();
+
   var advMes=0;
-  for (var j=0;j<state.adelantos.length;j++) { if(sameMonth(state.adelantos[j].fecha)) advMes+=Number(state.adelantos[j].monto); }
-  var neto=mes.money-advMes;
+  for (var j=0;j<state.adelantos.length;j++) { if(inView(state.adelantos[j].fecha)) advMes+=Number(state.adelantos[j].monto); }
+  var neto=mes.money-advMes;   // mes.money ya incluye propinas
   var ne=document.getElementById('neto-mes');
   ne.textContent=fmtMoney(neto); ne.style.color=neto<0?'var(--rust)':'var(--moss)';
+  document.getElementById('neto-label').textContent='Neto a cobrar \u00b7 '+monthLabel(viewMonth);
 
-  var hc=0; for(var k=0;k<state.feriados.length;k++){if(sameMonth(state.feriados[k].fecha))hc++;}
+  var hc=0; for(var k=0;k<state.feriados.length;k++){if(inView(state.feriados[k].fecha))hc++;}
   document.getElementById('hol-count').textContent=hc;
 }
 
@@ -546,6 +716,13 @@ function delBtn(col,id) {
   return b;
 }
 
+function editBtn(id) {
+  var b=mkEl('button','edit-btn','\u270E');
+  b.setAttribute('aria-label','Editar turno');
+  b.addEventListener('click',function(){ openEdit(id); });
+  return b;
+}
+
 function emptyRow(ul,msg) {
   var li=mkEl('li'); li.style.display='block';
   li.className='empty'; li.textContent=msg; ul.appendChild(li);
@@ -553,23 +730,31 @@ function emptyRow(ul,msg) {
 
 function renderTurnos() {
   var ul=document.getElementById('list-turnos'); ul.innerHTML='';
-  var sorted=state.turnos.slice().sort(function(a,b){return new Date(b.inicio)-new Date(a.inicio);});
-  if(!sorted.length){emptyRow(ul,'Todavia no hay turnos.');return;}
+  var sorted=state.turnos.filter(function(t){ return !t.fin || inView(t.inicio); })
+    .sort(function(a,b){return new Date(b.inicio)-new Date(a.inicio);});
+  if(!sorted.length){emptyRow(ul,'No hay turnos en este mes.');return;}
   sorted.forEach(function(t){
     var li=mkEl('li'), main=mkEl('div','led-main');
     main.appendChild(mkEl('span','led-date',fmtShort(t.inicio)));
     main.appendChild(mkEl('span','led-desc', t.fin ? fmtTime(t.inicio)+' \u2013 '+fmtTime(t.fin)+' \u00b7 '+fmtHM(t.durMin) : 'En curso...'));
+    var tags=[];
+    if (t.fin && t.holMin>0) {
+      tags.push('FERIADO \u00d7'+fmtMult() + (t.holMin < t.durMin-0.5 ? ' ('+fmtHM(t.holMin)+')' : ''));
+    }
+    if (t.propina>0) tags.push('+ '+fmtMoney(t.propina)+' propina');
+    if (tags.length) main.appendChild(mkEl('span','led-tag',tags.join(' \u00b7 ')));
     li.appendChild(main);
-    li.appendChild(mkEl('span','led-amt pos', t.fin?fmtMoney(t.ganancia):'\u2014'));
-    li.appendChild(delBtn('turnos',t.id));
+    li.appendChild(mkEl('span','led-amt pos', t.fin?fmtMoney(t.ganancia+(t.propina||0)):'\u2014'));
+    li.appendChild(editBtn(t.id));
     ul.appendChild(li);
   });
 }
 
 function renderAdelantos() {
   var ul=document.getElementById('list-adv'); ul.innerHTML='';
-  var sorted=state.adelantos.slice().sort(function(a,b){return new Date(b.fecha)-new Date(a.fecha);});
-  if(!sorted.length){emptyRow(ul,'No hay adelantos.');return;}
+  var sorted=state.adelantos.filter(function(a){return inView(a.fecha);})
+    .sort(function(a,b){return new Date(b.fecha)-new Date(a.fecha);});
+  if(!sorted.length){emptyRow(ul,'No hay adelantos en este mes.');return;}
   sorted.forEach(function(a){
     var li=mkEl('li'), main=mkEl('div','led-main');
     main.appendChild(mkEl('span','led-date',fmtShort(a.fecha)));
@@ -583,8 +768,9 @@ function renderAdelantos() {
 
 function renderFeriados() {
   var ul=document.getElementById('list-hol'); ul.innerHTML='';
-  var sorted=state.feriados.slice().sort(function(a,b){return new Date(b.fecha)-new Date(a.fecha);});
-  if(!sorted.length){emptyRow(ul,'No hay feriados.');return;}
+  var sorted=state.feriados.filter(function(f){return inView(f.fecha);})
+    .sort(function(a,b){return new Date(b.fecha)-new Date(a.fecha);});
+  if(!sorted.length){emptyRow(ul,'No hay feriados en este mes.');return;}
   sorted.forEach(function(f){
     var li=mkEl('li'), main=mkEl('div','led-main');
     main.appendChild(mkEl('span','led-date',fmtShort(f.fecha)));
@@ -598,19 +784,19 @@ function renderFeriados() {
 /* ── TAB DATOS ─────────────────────────────────── */
 function buildMonthOptions() {
   var sel=document.getElementById('datos-filter');
+  var prev=sel.value;
   var months={};
   var all=state.turnos.concat(state.adelantos).concat(state.feriados);
   all.forEach(function(x){ var iso=x.inicio||x.fecha; if(iso) months[monthKey(iso)]=true; });
   var keys=Object.keys(months).sort().reverse();
-  // limpiar opciones excepto "todos"
   while(sel.options.length>1) sel.remove(1);
   keys.forEach(function(k){
     var opt=document.createElement('option');
     opt.value=k;
-    var d=new Date(k+'-01');
-    opt.textContent=d.toLocaleDateString('es-AR',{month:'long',year:'numeric'});
+    opt.textContent=monthLabel(k);
     sel.appendChild(opt);
   });
+  sel.value = (prev==='all' || months[prev]) ? prev : 'all';
 }
 
 function getFilteredData() {
@@ -623,39 +809,45 @@ function getFilteredData() {
       label:'Todos los registros'
     };
   }
-  var ref=f+'-01';
   return {
-    turnos:   state.turnos.filter(function(t){return t.fin&&sameMonth(t.inicio,ref);}).sort(function(a,b){return new Date(a.inicio)-new Date(b.inicio);}),
-    adelantos:state.adelantos.filter(function(a){return sameMonth(a.fecha,ref);}).sort(function(a,b){return new Date(a.fecha)-new Date(b.fecha);}),
-    feriados: state.feriados.filter(function(fh){return sameMonth(fh.fecha,ref);}).sort(function(a,b){return new Date(a.fecha)-new Date(b.fecha);}),
-    label: new Date(ref).toLocaleDateString('es-AR',{month:'long',year:'numeric'})
+    turnos:   state.turnos.filter(function(t){return t.fin&&monthKey(t.inicio)===f;}).sort(function(a,b){return new Date(a.inicio)-new Date(b.inicio);}),
+    adelantos:state.adelantos.filter(function(a){return monthKey(a.fecha)===f;}).sort(function(a,b){return new Date(a.fecha)-new Date(b.fecha);}),
+    feriados: state.feriados.filter(function(fh){return monthKey(fh.fecha)===f;}).sort(function(a,b){return new Date(a.fecha)-new Date(b.fecha);}),
+    label: monthLabel(f)
   };
 }
+
+function totalsOf(d) {
+  var r={mins:0,gan:0,tip:0,adv:0,hol:0};
+  d.turnos.forEach(function(t){ r.mins+=t.durMin; r.gan+=t.ganancia; r.tip+=(t.propina||0); r.hol+=(t.holMin||0); });
+  d.adelantos.forEach(function(a){ r.adv+=Number(a.monto); });
+  r.neto=r.gan+r.tip-r.adv;
+  return r;
+}
+
+function fechaTurno(t) { return fmtShort(t.inicio)+(t.holMin>0?' (F)':''); }
 
 function renderDatos() {
   buildMonthOptions();
   var d=getFilteredData();
-
-  // resumen
-  var totMins=0, totGan=0, totAdv=0;
-  d.turnos.forEach(function(t){totMins+=t.durMin;totGan+=t.ganancia;});
-  d.adelantos.forEach(function(a){totAdv+=Number(a.monto);});
-  var neto=totGan-totAdv;
+  var r=totalsOf(d);
 
   var rg=document.getElementById('datos-resumen'); rg.innerHTML='';
   var resCards=[
     ['Turnos',d.turnos.length+' turno'+(d.turnos.length!==1?'s':'')],
-    ['Total horas',fmtHours(totMins)],
-    ['Ganancia bruta',fmtMoney(totGan)],
-    ['Adelantos',fmtMoney(totAdv)],
-    ['Neto a cobrar',fmtMoney(neto)],
-    ['Feriados',d.feriados.length]
+    ['Total horas',fmtHours(r.mins)],
+    ['Ganancia bruta',fmtMoney(r.gan)],
+    ['Propinas',fmtMoney(r.tip)],
+    ['Adelantos',fmtMoney(r.adv)],
+    ['Neto a cobrar',fmtMoney(r.neto)],
+    ['Feriados',d.feriados.length],
+    ['Horas en feriado',fmtHours(r.hol)]
   ];
   resCards.forEach(function(rc){
     var card=mkEl('div','res-card');
     card.appendChild(mkEl('span','res-card-label',rc[0].toUpperCase()));
     var v=mkEl('span','res-card-val',rc[1]);
-    if(rc[0]==='Neto a cobrar') v.style.color=neto<0?'var(--rust)':'var(--moss)';
+    if(rc[0]==='Neto a cobrar') v.style.color=r.neto<0?'var(--rust)':'var(--moss)';
     card.appendChild(v);
     rg.appendChild(card);
   });
@@ -664,18 +856,18 @@ function renderDatos() {
   var tb=document.getElementById('tbody-turnos'); tb.innerHTML='';
   if(!d.turnos.length){
     var tr=document.createElement('tr'); var td=document.createElement('td');
-    td.colSpan=5; td.textContent='Sin turnos'; td.style.color='var(--dim)'; td.style.textAlign='center';
+    td.colSpan=6; td.textContent='Sin turnos'; td.style.color='var(--dim)'; td.style.textAlign='center';
     tr.appendChild(td); tb.appendChild(tr);
   } else {
     d.turnos.forEach(function(t){
       var tr=document.createElement('tr');
-      [fmtShort(t.inicio),fmtTime(t.inicio),fmtTime(t.fin),fmtHM(t.durMin),fmtMoney(t.ganancia)].forEach(function(v){
+      [fechaTurno(t),fmtTime(t.inicio),fmtTime(t.fin),fmtHM(t.durMin),fmtMoney(t.ganancia),fmtMoney(t.propina)].forEach(function(v){
         var td=document.createElement('td'); td.textContent=v; tr.appendChild(td);
       });
       tb.appendChild(tr);
     });
     var trTot=document.createElement('tr'); trTot.className='total-row';
-    ['TOTAL','','',fmtHM(totMins),fmtMoney(totGan)].forEach(function(v){
+    ['TOTAL','','',fmtHM(r.mins),fmtMoney(r.gan),fmtMoney(r.tip)].forEach(function(v){
       var td=document.createElement('td'); td.textContent=v; trTot.appendChild(td);
     });
     tb.appendChild(trTot);
@@ -696,7 +888,7 @@ function renderDatos() {
       ta.appendChild(tr);
     });
     var trA=document.createElement('tr'); trA.className='total-row';
-    ['TOTAL','',fmtMoney(totAdv)].forEach(function(v){
+    ['TOTAL','',fmtMoney(r.adv)].forEach(function(v){
       var td=document.createElement('td'); td.textContent=v; trA.appendChild(td);
     });
     ta.appendChild(trA);
@@ -727,28 +919,23 @@ document.getElementById('btn-dl-pdf').addEventListener('click', function() {
   var jsPDF = window.jspdf.jsPDF;
   var doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
   var d = getFilteredData();
-  var totMins=0,totGan=0,totAdv=0;
-  d.turnos.forEach(function(t){totMins+=t.durMin;totGan+=t.ganancia;});
-  d.adelantos.forEach(function(a){totAdv+=Number(a.monto);});
-  var neto=totGan-totAdv;
+  var r = totalsOf(d);
 
-  // fondo
   doc.setFillColor(20,23,26); doc.rect(0,0,210,297,'F');
 
-  // titulo
   doc.setFont('helvetica','bold'); doc.setFontSize(20); doc.setTextColor(245,197,24);
   doc.text('LA FICHADA.',15,18);
   doc.setFontSize(10); doc.setTextColor(169,168,159);
   doc.text(d.label, 15, 25);
 
-  // resumen
   doc.setFontSize(8); doc.setTextColor(169,168,159);
   doc.text('RESUMEN', 15, 34);
   doc.setDrawColor(44,51,44); doc.line(15,36,195,36);
   var resData=[
-    ['Turnos',''+d.turnos.length],['Horas totales',fmtHours(totMins)],
-    ['Ganancia bruta',fmtMoney(totGan)],['Adelantos',fmtMoney(totAdv)],
-    ['Neto a cobrar',fmtMoney(neto)],['Feriados',''+d.feriados.length]
+    ['Turnos',''+d.turnos.length],['Horas totales',fmtHours(r.mins)],
+    ['Ganancia bruta',fmtMoney(r.gan)],['Propinas',fmtMoney(r.tip)],
+    ['Adelantos',fmtMoney(r.adv)],['Neto a cobrar',fmtMoney(r.neto)],
+    ['Feriados',''+d.feriados.length],['Horas en feriado',fmtHours(r.hol)]
   ];
   doc.autoTable({
     startY:38, body:resData,
@@ -758,47 +945,43 @@ document.getElementById('btn-dl-pdf').addEventListener('click', function() {
     margin:{left:15,right:15}
   });
 
-  // turnos
   var y1=doc.lastAutoTable.finalY+8;
-  doc.setFontSize(8); doc.setTextColor(245,197,24); doc.text('TURNOS', 15, y1);
+  doc.setFontSize(8); doc.setTextColor(245,197,24); doc.text('TURNOS  (F = feriado)', 15, y1);
   doc.setDrawColor(44,51,44); doc.line(15,y1+2,195,y1+2);
   var tBody=d.turnos.map(function(t){
-    return [fmtShort(t.inicio),fmtTime(t.inicio),fmtTime(t.fin),fmtHM(t.durMin),fmtMoney(t.ganancia)];
+    return [fechaTurno(t),fmtTime(t.inicio),fmtTime(t.fin),fmtHM(t.durMin),fmtMoney(t.ganancia),fmtMoney(t.propina)];
   });
-  tBody.push(['TOTAL','','',fmtHM(totMins),fmtMoney(totGan)]);
+  tBody.push(['TOTAL','','',fmtHM(r.mins),fmtMoney(r.gan),fmtMoney(r.tip)]);
   doc.autoTable({
     startY:y1+4,
-    head:[['Fecha','Entrada','Salida','Duracion','Ganancia']],
+    head:[['Fecha','Entrada','Salida','Duracion','Ganancia','Propina']],
     body:tBody,
     theme:'plain',
     headStyles:{fillColor:[34,40,34],textColor:[245,197,24],fontSize:8,fontStyle:'bold'},
     bodyStyles:{fillColor:[20,23,26],textColor:[236,232,222],fontSize:8},
     alternateRowStyles:{fillColor:[26,30,26]},
-    foot:[],
     didParseCell:function(data){
-      if(data.row.index===tBody.length-1){data.cell.styles.textColor=[245,197,24];data.cell.styles.fontStyle='bold';}
+      if(data.section==='body' && data.row.index===tBody.length-1){data.cell.styles.textColor=[245,197,24];data.cell.styles.fontStyle='bold';}
     },
     margin:{left:15,right:15}
   });
 
-  // adelantos
   if(d.adelantos.length) {
     var y2=doc.lastAutoTable.finalY+8;
     doc.setFontSize(8); doc.setTextColor(245,197,24); doc.text('ADELANTOS', 15, y2);
     doc.setDrawColor(44,51,44); doc.line(15,y2+2,195,y2+2);
     var aBody=d.adelantos.map(function(a){return [fmtShort(a.fecha),a.nota||'-',fmtMoney(a.monto)];});
-    aBody.push(['TOTAL','',fmtMoney(totAdv)]);
+    aBody.push(['TOTAL','',fmtMoney(r.adv)]);
     doc.autoTable({
       startY:y2+4, head:[['Fecha','Nota','Monto']], body:aBody, theme:'plain',
       headStyles:{fillColor:[34,40,34],textColor:[245,197,24],fontSize:8,fontStyle:'bold'},
       bodyStyles:{fillColor:[20,23,26],textColor:[236,232,222],fontSize:8},
       alternateRowStyles:{fillColor:[26,30,26]},
-      didParseCell:function(data){if(data.row.index===aBody.length-1){data.cell.styles.textColor=[245,197,24];data.cell.styles.fontStyle='bold';}},
+      didParseCell:function(data){if(data.section==='body' && data.row.index===aBody.length-1){data.cell.styles.textColor=[245,197,24];data.cell.styles.fontStyle='bold';}},
       margin:{left:15,right:15}
     });
   }
 
-  // feriados
   if(d.feriados.length) {
     var y3=doc.lastAutoTable.finalY+8;
     doc.setFontSize(8); doc.setTextColor(245,197,24); doc.text('FERIADOS', 15, y3);
@@ -821,34 +1004,35 @@ document.getElementById('btn-dl-pdf').addEventListener('click', function() {
 /* ── descarga Markdown ─────────────────────────── */
 document.getElementById('btn-dl-md').addEventListener('click', function() {
   var d=getFilteredData();
-  var totMins=0,totGan=0,totAdv=0;
-  d.turnos.forEach(function(t){totMins+=t.durMin;totGan+=t.ganancia;});
-  d.adelantos.forEach(function(a){totAdv+=Number(a.monto);});
-  var neto=totGan-totAdv;
+  var r=totalsOf(d);
 
   var lines=[];
-  lines.push('# La Fichada — '+d.label);
+  lines.push('# La Fichada \u2014 '+d.label);
   lines.push('');
   lines.push('## Resumen');
   lines.push('');
   lines.push('| Concepto | Valor |');
   lines.push('|---|---|');
   lines.push('| Turnos | '+d.turnos.length+' |');
-  lines.push('| Total horas | '+fmtHours(totMins)+' |');
-  lines.push('| Ganancia bruta | '+fmtMoney(totGan)+' |');
-  lines.push('| Adelantos | '+fmtMoney(totAdv)+' |');
-  lines.push('| **Neto a cobrar** | **'+fmtMoney(neto)+'** |');
+  lines.push('| Total horas | '+fmtHours(r.mins)+' |');
+  lines.push('| Ganancia bruta | '+fmtMoney(r.gan)+' |');
+  lines.push('| Propinas | '+fmtMoney(r.tip)+' |');
+  lines.push('| Adelantos | '+fmtMoney(r.adv)+' |');
+  lines.push('| **Neto a cobrar** | **'+fmtMoney(r.neto)+'** |');
   lines.push('| Feriados | '+d.feriados.length+' |');
+  lines.push('| Horas en feriado | '+fmtHours(r.hol)+' |');
   lines.push('');
 
   lines.push('## Turnos');
   lines.push('');
-  lines.push('| Fecha | Entrada | Salida | Duracion | Ganancia |');
-  lines.push('|---|---|---|---|---|');
+  lines.push('(F) = feriado');
+  lines.push('');
+  lines.push('| Fecha | Entrada | Salida | Duracion | Ganancia | Propina |');
+  lines.push('|---|---|---|---|---|---|');
   d.turnos.forEach(function(t){
-    lines.push('| '+fmtShort(t.inicio)+' | '+fmtTime(t.inicio)+' | '+fmtTime(t.fin)+' | '+fmtHM(t.durMin)+' | '+fmtMoney(t.ganancia)+' |');
+    lines.push('| '+fechaTurno(t)+' | '+fmtTime(t.inicio)+' | '+fmtTime(t.fin)+' | '+fmtHM(t.durMin)+' | '+fmtMoney(t.ganancia)+' | '+fmtMoney(t.propina)+' |');
   });
-  lines.push('| **TOTAL** | | | **'+fmtHM(totMins)+'** | **'+fmtMoney(totGan)+'** |');
+  lines.push('| **TOTAL** | | | **'+fmtHM(r.mins)+'** | **'+fmtMoney(r.gan)+'** | **'+fmtMoney(r.tip)+'** |');
   lines.push('');
 
   if(d.adelantos.length) {
@@ -859,7 +1043,7 @@ document.getElementById('btn-dl-md').addEventListener('click', function() {
     d.adelantos.forEach(function(a){
       lines.push('| '+fmtShort(a.fecha)+' | '+(a.nota||'-')+' | '+fmtMoney(a.monto)+' |');
     });
-    lines.push('| **TOTAL** | | **'+fmtMoney(totAdv)+'** |');
+    lines.push('| **TOTAL** | | **'+fmtMoney(r.adv)+'** |');
     lines.push('');
   }
 
@@ -885,7 +1069,9 @@ document.getElementById('btn-dl-md').addEventListener('click', function() {
 
 /* ── render all ────────────────────────────────── */
 function renderAll() {
-  renderStats(); renderTurnos(); renderAdelantos(); renderFeriados(); renderDatos();
+  recalcTurnos();   // aplica tarifa y feriados a todos los turnos
+  save();
+  renderMonthNav(); renderStats(); renderTurnos(); renderAdelantos(); renderFeriados(); renderDatos();
 }
 
 /* ── eliminar + undo ───────────────────────────── */
@@ -931,22 +1117,31 @@ document.getElementById('btn-adv').addEventListener('click',function(){
 document.getElementById('btn-hol').addEventListener('click',function(){
   var f=document.getElementById('hol-f').value;
   if(!f){showToast('Selecciona una fecha',true);return;}
+  var dup=state.feriados.some(function(x){return dkey(x.fecha)===f;});
+  if(dup){showToast('Ese feriado ya esta cargado',true);return;}
   var n=document.getElementById('hol-n').value;
   state.feriados.push({id:genId(),fecha:new Date(f+'T12:00:00').toISOString(),nota:n});
-  save();
   document.getElementById('hol-f').value='';
   document.getElementById('hol-n').value='';
-  renderAll();
+  renderAll();   // recalcula todos los turnos con el nuevo feriado
+  var afectados=state.turnos.filter(function(t){return t.fin&&dayOverlapMin(t,f)>0;}).length;
+  showToast(afectados
+    ? 'Feriado guardado \u00b7 aplicado a '+afectados+' turno'+(afectados!==1?'s':'')+' (\u00d7'+fmtMult()+')'
+    : 'Feriado guardado', true);
 });
 
 /* ── config modal ──────────────────────────────── */
 var mCfg=document.getElementById('modal-cfg');
 document.getElementById('btn-cfg').addEventListener('click',function(){
-  document.getElementById('cfg-tarifa').value=state.tarifa||''; mCfg.hidden=false;
+  document.getElementById('cfg-tarifa').value=state.tarifa||'';
+  document.getElementById('cfg-mult').value=fmtMult();
+  mCfg.hidden=false;
 });
 document.getElementById('cfg-cancel').addEventListener('click',function(){mCfg.hidden=true;});
 document.getElementById('cfg-save').addEventListener('click',function(){
   state.tarifa=Number(document.getElementById('cfg-tarifa').value)||0;
+  var m=Number(document.getElementById('cfg-mult').value);
+  state.multFeriado = m>=1 ? m : 2;
   save(); mCfg.hidden=true; refreshButtons(); renderAll();
 });
 
@@ -970,7 +1165,8 @@ fImp.addEventListener('change',function(e){
     try {
       var p=JSON.parse(ev.target.result);
       if(!p||!Array.isArray(p.turnos)) throw new Error();
-      state={tarifa:p.tarifa||0,turnos:p.turnos,adelantos:p.adelantos||[],feriados:p.feriados||[]};
+      state={tarifa:p.tarifa||0,multFeriado:(p.multFeriado>=1?p.multFeriado:2),turnos:p.turnos,adelantos:p.adelantos||[],feriados:p.feriados||[]};
+      normalize();
       save(); mCfg.hidden=true; refreshButtons(); renderAll();
       showToast('Backup restaurado',true);
     } catch(err){showToast('Archivo invalido',true);}
@@ -984,6 +1180,7 @@ document.getElementById('btn-manual').addEventListener('click',function(){
   document.getElementById('mm-f').value=today();
   document.getElementById('mm-ini').value='';
   document.getElementById('mm-fin').value='';
+  document.getElementById('mm-tip').value='';
   mManual.hidden=false;
 });
 document.getElementById('mm-cancel').addEventListener('click',function(){mManual.hidden=true;});
@@ -998,9 +1195,79 @@ document.getElementById('mm-save').addEventListener('click',function(){
   if(fin<=ini){ fin=new Date(fin.getTime()+24*60*60*1000); }
   var dur=(fin-ini)/60000;
   if(dur>24*60){showToast('El turno no puede superar 24 horas',true);return;}
-  state.turnos.push({id:genId(),inicio:ini.toISOString(),fin:fin.toISOString(),durMin:dur,ganancia:(dur/60)*state.tarifa});
-  save(); mManual.hidden=true; renderAll();
+  var tip=Math.max(0,Number(document.getElementById('mm-tip').value)||0);
+  state.turnos.push({id:genId(),inicio:ini.toISOString(),fin:fin.toISOString(),durMin:dur,tarifa:state.tarifa,propina:tip,ganancia:0});
+  mManual.hidden=true;
+  viewMonth=monthKey(ini);   // salta al mes del turno que acabas de cargar
+  renderAll();
   showToast('Turno guardado \u00b7 '+fmtHM(dur), true);
+});
+
+/* ── editar turno ──────────────────────────────── */
+var mEdit=document.getElementById('modal-edit');
+var btnDel=document.getElementById('me-del');
+
+function resetDelBtn() {
+  delArmed=false; clearTimeout(delT);
+  btnDel.textContent='Eliminar turno';
+  btnDel.classList.remove('confirm');
+}
+
+function openEdit(id) {
+  var t=findTurno(id); if(!t) return;
+  editId=id;
+  document.getElementById('me-f').value=dkey(t.inicio);
+  document.getElementById('me-ini').value=timeVal(t.inicio);
+  document.getElementById('me-fin').value=t.fin?timeVal(t.fin):'';
+  document.getElementById('me-tarifa').value=(t.tarifa>0?t.tarifa:state.tarifa)||'';
+  document.getElementById('me-tip').value=t.propina||'';
+  document.getElementById('me-open-hint').hidden=!!t.fin;
+  resetDelBtn();
+  mEdit.hidden=false;
+}
+
+function closeEdit() { mEdit.hidden=true; editId=null; resetDelBtn(); }
+
+document.getElementById('me-cancel').addEventListener('click',closeEdit);
+
+document.getElementById('me-save').addEventListener('click',function(){
+  var t=findTurno(editId); if(!t){closeEdit();return;}
+  var f=document.getElementById('me-f').value;
+  var hi=document.getElementById('me-ini').value;
+  var hf=document.getElementById('me-fin').value;
+  if(!f||!hi){showToast('Completa fecha y hora de entrada',true);return;}
+  if(t.fin && !hf){showToast('Completa la hora de salida',true);return;}
+  var ini=new Date(f+'T'+hi+':00');
+  var fin=null, dur=0;
+  if(hf){
+    fin=new Date(f+'T'+hf+':00');
+    if(fin<=ini){ fin=new Date(fin.getTime()+24*60*60*1000); }
+    dur=(fin-ini)/60000;
+    if(dur>24*60){showToast('El turno no puede superar 24 horas',true);return;}
+  }
+  t.inicio=ini.toISOString();
+  if(fin){ t.fin=fin.toISOString(); t.durMin=dur; }
+  t.tarifa=Math.max(0,Number(document.getElementById('me-tarifa').value)||0);
+  t.propina=Math.max(0,Number(document.getElementById('me-tip').value)||0);
+  closeEdit();
+  refreshButtons(); renderAll();
+  showToast('Turno actualizado',true);
+});
+
+// borrar pide confirmar con un segundo toque
+btnDel.addEventListener('click',function(){
+  if(!delArmed){
+    delArmed=true;
+    btnDel.textContent='Seguro? Toca de nuevo';
+    btnDel.classList.add('confirm');
+    clearTimeout(delT);
+    delT=setTimeout(resetDelBtn,3500);
+    return;
+  }
+  var id=editId;
+  closeEdit();
+  delItem('turnos',id);
+  refreshButtons();
 });
 
 /* ── toast ─────────────────────────────────────── */
@@ -1013,7 +1280,7 @@ function showToast(msg,hideUndo){
   toastT=setTimeout(function(){el.hidden=true;undoState=null;},4000);
 }
 document.getElementById('toast-undo').addEventListener('click',function(){
-  if(undoState){state[undoState.col].splice(undoState.idx,0,undoState.item);save();renderAll();}
+  if(undoState){state[undoState.col].splice(undoState.idx,0,undoState.item);save();refreshButtons();renderAll();}
   document.getElementById('toast').hidden=true; undoState=null;
 });
 
@@ -1030,7 +1297,6 @@ cbAuto.addEventListener('change', function() {
   showToast(cbAuto.checked ? 'Auto-backup activado' : 'Auto-backup desactivado', true);
 });
 
-// sync checkbox when modal opens
 document.getElementById('btn-cfg').addEventListener('click', function() {
   document.getElementById('cfg-autobackup').checked = getAutoBackup();
 }, true);
@@ -1042,6 +1308,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 
 /* ── init ──────────────────────────────────────── */
 load();
+viewMonth=monthKey(new Date());
 requestPersist();
 document.getElementById('adv-f').value=today();
 refreshButtons();

@@ -1,13 +1,9 @@
-const CACHE_NAME = 'fichada-cache-v1';
+const CACHE_NAME = 'fichada-cache-v2';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
-// Cuando clickeas el lápiz -> Editar, también te muestra el timer
-function editarTurno(id) {
-  document.getElementById('timer-container').innerHTML = document.querySelector('.timer-box').outerHTML;
-}
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(()=>{})
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
   );
   self.skipWaiting();
 });
@@ -21,15 +17,16 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Primero intenta la red (así siempre ves la última versión) y si no hay internet usa lo guardado.
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((response) => {
+    fetch(event.request)
+      .then((response) => {
         const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(()=>{});
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
         return response;
-      }).catch(() => cached);
-    })
+      })
+      .catch(() => caches.match(event.request))
   );
 });
